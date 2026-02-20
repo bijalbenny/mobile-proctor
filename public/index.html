@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f0c29" />
+  <title>PREVUE — Mobile Proctor</title>
+  <meta name="description" content="PREVUE AI mobile proctoring — monitor your interview from your phone camera." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ══════════════════ ENTRY SCREEN ══════════════════ -->
+  <div id="screen-entry" class="screen active">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <circle cx="18" cy="18" r="18" fill="url(#grad)" />
+          <path d="M12 18L16 22L24 14" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="grad" x1="0" y1="0" x2="36" y2="36">
+              <stop offset="0%" stop-color="#7c3aed"/>
+              <stop offset="100%" stop-color="#2563eb"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <span class="brand-name">PREVUE</span>
+      <span class="brand-tag">Mobile Proctor</span>
+    </div>
+
+    <div class="card entry-card">
+      <h1>Join Proctoring Session</h1>
+      <p class="subtitle">Enter the session code shown on your interview screen, or scan the QR code.</p>
+
+      <div class="input-group">
+        <label for="session-input">Session Code</label>
+        <input
+          id="session-input"
+          type="text"
+          placeholder="e.g. 3f8a-9c12-..."
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+        />
+      </div>
+
+      <button id="join-btn" class="btn btn-primary" onclick="joinSession()">
+        <span class="btn-icon">📷</span> Join & Start Camera
+      </button>
+
+      <div id="entry-error" class="error-msg hidden"></div>
+    </div>
+
+    <p class="footer-note">Your camera is used only for proctoring. No video is recorded.</p>
+  </div>
+
+  <!-- ══════════════════ PROCTORING SCREEN ══════════════════ -->
+  <div id="screen-proctor" class="screen">
+    <div class="proctor-header">
+      <div class="status-pill" id="status-pill">
+        <span class="pulse-dot"></span>
+        <span id="status-text">Connecting…</span>
+      </div>
+      <button class="icon-btn" onclick="toggleCamera()" id="cam-toggle-btn" title="Toggle camera">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- ── Camera Feed ── -->
+    <div class="camera-wrapper" id="camera-wrapper">
+      <video id="video" autoplay muted playsinline></video>
+      <canvas id="overlay-canvas"></canvas>
+
+      <!-- Face detection overlay label -->
+      <div class="face-label" id="face-label">Detecting face…</div>
+
+      <!-- Camera off placeholder -->
+      <div class="camera-off-msg hidden" id="camera-off-msg">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="1.5">
+          <path d="M17 10l4-4v12l-4-4M3 8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8z"/>
+          <line x1="1" y1="1" x2="23" y2="23" stroke="#ef4444"/>
+        </svg>
+        <p>Camera Off</p>
+      </div>
+    </div>
+
+    <!-- ── Live Metrics ── -->
+    <div class="metrics-row">
+      <div class="metric-chip" id="chip-face">
+        <span class="chip-icon">👤</span>
+        <span class="chip-label">Face</span>
+        <span class="chip-value" id="val-face">—</span>
+      </div>
+      <div class="metric-chip" id="chip-eye">
+        <span class="chip-icon">👁</span>
+        <span class="chip-label">Eye Contact</span>
+        <span class="chip-value" id="val-eye">—</span>
+      </div>
+      <div class="metric-chip" id="chip-alerts">
+        <span class="chip-icon">⚠️</span>
+        <span class="chip-label">Alerts</span>
+        <span class="chip-value" id="val-alerts">0</span>
+      </div>
+    </div>
+
+    <!-- ── Alert Banner ── -->
+    <div class="alert-banner hidden" id="alert-banner">
+      <span id="alert-text"></span>
+    </div>
+
+    <!-- ── Event Log ── -->
+    <div class="log-section">
+      <div class="log-header">
+        <span>Activity Log</span>
+        <span id="log-count" class="log-count">0 events</span>
+      </div>
+      <div class="log-list" id="log-list"></div>
+    </div>
+
+    <!-- ── Session Info ── -->
+    <div class="session-info-bar">
+      <span id="session-id-display" class="session-id-text"></span>
+      <span id="timer-display" class="timer-text">00:00</span>
+    </div>
+  </div>
+
+  <!-- ══════════════════ ENDED SCREEN ══════════════════ -->
+  <div id="screen-ended" class="screen">
+    <div class="ended-card">
+      <div class="ended-icon">✅</div>
+      <h2>Session Ended</h2>
+      <p>Your proctoring session is complete. You may close this page.</p>
+      <div class="ended-metrics" id="ended-metrics-list"></div>
+    </div>
+  </div>
+
+  <!-- face-api.js from CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
